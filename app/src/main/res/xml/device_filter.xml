@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- u-blox AG (ZED-F9P native USB: 0x1546 / 0x01A9) -->
+    <usb-device vendor-id="5446" />
+    <!-- Common USB-UART bridges (connection via UART1) -->
+    <usb-device vendor-id="1027" />   <!-- FTDI -->
+    <usb-device vendor-id="4292" />   <!-- Silicon Labs CP210x -->
+    <usb-device vendor-id="6790" />   <!-- WCH CH34x -->
+</resources>
