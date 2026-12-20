@@ -44,12 +44,13 @@ class TabletScreens {
                     when (which) {
                         0 -> StatusScreen(r, true); 1 -> SkyScreen(r, true); 2 -> QualityScreen(r, true)
                         3 -> io.kerteriz.ui.screens.RtkScreen(r, true); 4 -> StreamScreen(r, true)
+                        5 -> ConfigScreen(r, true); 6 -> io.kerteriz.ui.screens.NavigationKeys(r)
                         else -> io.kerteriz.ui.screens.DiagScreen(r, true)
                     }
                 }
             }
         }
-        listOf("status", "sky", "quality", "rtk", "streams", "diag").forEachIndexed { i, n ->
+        listOf("status", "sky", "quality", "rtk", "streams", "config", "config_nav", "diag").forEachIndexed { i, n ->
             which = i
             rule.waitForIdle()
             Thread.sleep(1500)

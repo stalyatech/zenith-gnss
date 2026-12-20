@@ -98,7 +98,6 @@ private fun Toolbar(receiver: Receiver, cfg: ConfigState) {
     val p = K.p
     Column(Modifier.fillMaxWidth().background(p.panel).padding(horizontal = 14.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Caps("Read", Modifier.width(34.dp))
             Segmented(ReadLayer.entries, cfg.layer, { it.label }, { receiver.setReadLayer(it) }, Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
             KButton("Read", { receiver.readConfig() })
@@ -231,6 +230,16 @@ private fun Confirm(title: String, text: String, ok: String, danger: Boolean = f
 
 // --------------------------------------------------------------------- generic key list
 
+private val VALUE_W = 176.dp
+private val FIELD_H = 40.dp
+
+/** Navigation keys alone, for screenshots. */
+@Composable
+internal fun NavigationKeys(receiver: Receiver) {
+    val cfg by receiver.config.collectAsStateWithLifecycle()
+    KeyList(receiver, cfg, ConfigKeys.core.filter { it.group == ConfigKeys.G_NAV })
+}
+
 @Composable
 private fun KeyList(receiver: Receiver, cfg: ConfigState, keys: List<CfgKey>) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp)) {
@@ -258,7 +267,10 @@ private fun KeyRow(receiver: Receiver, cfg: ConfigState, k: CfgKey) {
             if (k.hint.isNotEmpty()) Text(k.hint, style = K.small, color = p.dim)
         }
         Spacer(Modifier.width(10.dp))
-        ValueEditor(k, shown, changed) { receiver.stage(k.id, it) }
+        // Every editor sits in a column of the same width, so values line up down the list.
+        Box(Modifier.width(VALUE_W), contentAlignment = Alignment.CenterEnd) {
+            ValueEditor(k, shown, changed) { receiver.stage(k.id, it) }
+        }
     }
 }
 
@@ -269,12 +281,18 @@ private fun ValueEditor(k: CfgKey, raw: Long?, changed: Boolean, onSet: (Long) -
         k.type == VType.L -> KSwitch((raw ?: 0L) != 0L, { onSet(if (it) 1 else 0) }, changed)
         k.options.isNotEmpty() -> {
             var open by remember { mutableStateOf(false) }
-            Box {
-                Text(
-                    raw?.let { k.format(it) } ?: "–",
-                    style = K.small.copy(fontWeight = FontWeight.SemiBold), color = if (changed) p.accent else p.text,
-                    modifier = Modifier.border(1.dp, if (changed) p.accent else p.line, Sharp).clickable { open = true }.padding(horizontal = 10.dp, vertical = 8.dp),
-                )
+            Box(Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().height(FIELD_H).clip(Sharp).background(p.bg).border(1.dp, if (changed) p.accent else p.line, Sharp).clickable { open = true }.padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        raw?.let { k.format(it) } ?: "–", Modifier.weight(1f),
+                        style = K.body, color = if (changed) p.accent else p.text,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    Text("▾", style = K.small, color = p.dim)
+                }
                 DropdownMenu(open, { open = false }, Modifier.background(p.panel)) {
                     k.options.forEach { (v, label) ->
                         DropdownMenuItem(text = { Text(label, color = p.text) }, onClick = { onSet(v); open = false })
@@ -291,16 +309,14 @@ private fun NumberEditor(k: CfgKey, raw: Long?, changed: Boolean, onSet: (Long) 
     val p = K.p
     val display = raw?.let { CfgKey.trimNum(k.decode(it) * k.scale) } ?: ""
     var text by remember(k.id, raw) { mutableStateOf(display) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        KField(
-            text, { t ->
-                text = t
-                t.replace(',', '.').toDoubleOrNull()?.let { v -> onSet(toRaw(k, v)) }
-            },
-            Modifier.width(120.dp), number = true, mono = true,
-        )
-        if (k.unit.isNotEmpty()) Text(" ${k.unit}", style = K.small, color = if (changed) p.accent else p.dim)
-    }
+    // The unit sits inside the box, so number fields and drop-downs share one width.
+    KField(
+        text, { t ->
+            text = t
+            t.replace(',', '.').toDoubleOrNull()?.let { v -> onSet(toRaw(k, v)) }
+        },
+        Modifier.fillMaxWidth(), number = true, mono = true, suffix = k.unit,
+    )
 }
 
 private fun toRaw(k: CfgKey, v: Double): Long {

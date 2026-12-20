@@ -54,12 +54,13 @@ class Screens {
                                 "Reading the flash chip", "Flash 0xEF 0x4016 (SPI_W25): 256 × 4096 bytes", "The ROM NAKed the FIS: going on, as u-blox's tool does", "Writing"),
                         ))
                         7 -> io.kerteriz.ui.screens.RtkScreen(r, false)
+                        8 -> io.kerteriz.ui.screens.NavigationKeys(r)
                         else -> io.kerteriz.ui.screens.DiagScreen(r, false)
                     }
                 }
             }
         }
-        listOf("status", "sky", "quality", "config", "streams", "firmware", "flashing", "rtk", "diag").forEachIndexed { i, n ->
+        listOf("status", "sky", "quality", "config", "streams", "firmware", "flashing", "rtk", "config_nav", "diag").forEachIndexed { i, n ->
             which = i
             rule.waitForIdle()
             Thread.sleep(1500)

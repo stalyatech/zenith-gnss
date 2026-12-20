@@ -213,6 +213,7 @@ fun KField(
     number: Boolean = false,
     password: Boolean = false,
     mono: Boolean = false,
+    suffix: String = "",
 ) {
     val p = K.p
     Column(modifier) {
@@ -228,10 +229,15 @@ fun KField(
             modifier = Modifier.fillMaxWidth(),
             decorationBox = { inner ->
                 Box(
-                    Modifier.fillMaxWidth().clip(Sharp).background(p.bg).border(1.dp, p.line, Sharp).padding(horizontal = 10.dp, vertical = 10.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(Sharp).background(p.bg).border(1.dp, p.line, Sharp).padding(horizontal = 10.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.CenterStart,
                 ) {
                     if (value.isEmpty()) Text(placeholder, style = K.body, color = p.faint)
-                    inner()
+                    if (suffix.isEmpty()) inner()
+                    else Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { inner() }
+                        Text(suffix, style = K.small, color = p.dim, maxLines = 1)
+                    }
                 }
             },
         )
