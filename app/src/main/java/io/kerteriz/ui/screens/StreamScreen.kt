@@ -53,12 +53,12 @@ fun StreamScreen(receiver: Receiver, wide: Boolean) {
     val scroll = rememberScrollState()
     if (wide) {
         Row(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { Recording(receiver); Rates(receiver); DiagPanel(receiver, collapsible = true) }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { Console(receiver) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { Console(receiver); Recording(receiver) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { Rates(receiver); DiagPanel(receiver, collapsible = true) }
         }
     } else {
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Recording(receiver); Console(receiver); Rates(receiver); DiagPanel(receiver, collapsible = true)
+            Console(receiver); Recording(receiver); Rates(receiver); DiagPanel(receiver, collapsible = true)
         }
     }
 }

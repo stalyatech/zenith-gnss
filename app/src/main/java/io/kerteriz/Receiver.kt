@@ -268,7 +268,14 @@ class Receiver(private val app: Context) {
         val r = f.reader()
         val key = (f.cls shl 8) or f.id
         when (key) {
-            0x0107 -> NavPvt.parse(r)?.let { pvt -> _nav.update { it.copy(pvt = pvt, lastPvtAt = System.currentTimeMillis()) }; onPvt(pvt) }
+            0x0107 -> NavPvt.parse(r)?.let { pvt ->
+                val now = System.currentTimeMillis()
+                val prev = _nav.value.lastPvtAt
+                // Record output gaps, with what the app was doing, so they show up in the diagnostics report.
+                if (prev != 0L && now - prev > 2500) diag("NAV-PVT gap %.1f s%s, bad frames %d".format((now - prev) / 1000.0, _config.value.busy?.let { " during: $it" } ?: "", parser.badFrames))
+                _nav.update { it.copy(pvt = pvt, lastPvtAt = now) }
+                onPvt(pvt)
+            }
             0x0114 -> NavHpPos.parse(r)?.let { hp -> _nav.update { it.copy(hp = hp) } }
             0x0104 -> NavDop.parse(r)?.let { d -> _nav.update { it.copy(dop = d) } }
             0x0135 -> NavSat.parse(r).let { s -> _nav.update { it.copy(sats = s) }; addTrails(s) }
@@ -478,6 +485,8 @@ class Receiver(private val app: Context) {
         scope.launch {
             cmdLock.withLock {
                 busy("Reading ${layer.label} layer…")
+                val t0 = System.currentTimeMillis()
+                val bad0 = parser.badFrames
                 val all = LinkedHashMap<Long, Long>()
                 var pos = 0
                 var failed = false
@@ -494,6 +503,7 @@ class Receiver(private val app: Context) {
                     if (vals.size < CfgCodec.MAX_PER_MSG) break
                     pos += vals.size
                 }
+                diag("Config read (${layer.label}): ${all.size} keys, %.1f s, %d new bad frames".format((System.currentTimeMillis() - t0) / 1000.0, parser.badFrames - bad0))
                 if (failed) result("No response from receiver. Is UBX enabled as a USB input protocol?", false)
                 else {
                     _config.update { it.copy(values = all, layer = layer, loadedAt = System.currentTimeMillis()) }

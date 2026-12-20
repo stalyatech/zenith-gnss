@@ -214,17 +214,22 @@ private fun NoUbxBanner(receiver: Receiver) {
     val link by receiver.link.collectAsStateWithLifecycle()
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
-    val stale = now - link.since > 4000 && now - nav.lastPvtAt > 3000
+    val cfg by receiver.config.collectAsStateWithLifecycle()
+    val never = nav.lastPvtAt == 0L
+    // Before the first NAV-PVT: UBX output is probably off. After it: only a real outage counts, and
+    // a pause while a configuration command runs (e.g. reading the Flash layer) is expected.
+    val stale = if (never) now - link.since > 4000 else now - nav.lastPvtAt > 5000 && cfg.busy == null
     if (!stale) return
     Row(
         Modifier.fillMaxWidth().background(p.panelHi).border(1.dp, p.float.copy(alpha = .5f)).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("No NAV-PVT", style = K.small.copy(fontWeight = FontWeight.SemiBold), color = p.float)
-            Text("The receiver may not be sending UBX. The Monitor profile enables the required messages in RAM only; your saved settings stay unchanged.", style = K.small, color = p.dim)
+            Text(if (never) "No NAV-PVT" else "NAV-PVT stopped %.0f s ago".format((now - nav.lastPvtAt) / 1000.0), style = K.small.copy(fontWeight = FontWeight.SemiBold), color = p.float)
+            if (never) Text("The receiver may not be sending UBX. The Monitor profile enables the required messages in RAM only; your saved settings stay unchanged.", style = K.small, color = p.dim)
+            else Text("Output from the receiver has paused. Check the cable; the gap is logged in Streams › USB diagnostics.", style = K.small, color = p.dim)
         }
         Spacer(Modifier.width(10.dp))
-        KButton("Enable", { receiver.applyPreset(Presets.all.first(), WriteLayers.RAM) }, kind = BtnKind.PRIMARY)
+        if (never) KButton("Enable", { receiver.applyPreset(Presets.all.first(), WriteLayers.RAM) }, kind = BtnKind.PRIMARY)
     }
 }
