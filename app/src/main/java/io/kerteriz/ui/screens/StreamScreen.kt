@@ -53,87 +53,12 @@ fun StreamScreen(receiver: Receiver, wide: Boolean) {
     val scroll = rememberScrollState()
     if (wide) {
         Row(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { DiagPanel(receiver); Ntrip(receiver); Recording(receiver); Rates(receiver) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { Recording(receiver); Rates(receiver); DiagPanel(receiver, collapsible = true) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { Console(receiver) }
         }
     } else {
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            DiagPanel(receiver); Ntrip(receiver); Recording(receiver); Rates(receiver); Console(receiver)
-        }
-    }
-}
-
-@Composable
-private fun Ntrip(receiver: Receiver) {
-    val p = K.p
-    val st by receiver.ntrip.collectAsStateWithLifecycle()
-    val c = st.config
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
-    val off = st.status == NtripStatus.OFF || st.status == NtripStatus.ERROR
-    Panel(title = "NTRIP correction client", trailing = {
-        when (st.status) {
-            NtripStatus.STREAMING -> Tag("streaming", p.fixed, true)
-            NtripStatus.CONNECTING -> Tag("connecting", p.float)
-            NtripStatus.ERROR -> Tag("error", p.nofix)
-            NtripStatus.OFF -> Tag("off", p.dim)
-        }
-    }) {
-        Row2 {
-            KField(c.host, { receiver.setNtripConfig(c.copy(host = it.trim())) }, Modifier.weight(3f), "Host", "e.g. rtk.example.net")
-            KField(c.port.toString(), { v -> v.toIntOrNull()?.let { receiver.setNtripConfig(c.copy(port = it)) } }, Modifier.weight(1.2f), "Port", number = true)
-        }
-        Spacer(Modifier.height(10.dp))
-        KField(c.mount, { receiver.setNtripConfig(c.copy(mount = it.trim())) }, label = "Mountpoint", placeholder = "MOUNT")
-        Spacer(Modifier.height(10.dp))
-        Row2 {
-            KField(c.user, { receiver.setNtripConfig(c.copy(user = it)) }, Modifier.weight(1f), "User")
-            KField(c.pass, { receiver.setNtripConfig(c.copy(pass = it)) }, Modifier.weight(1f), "Password", password = true)
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Send position to caster (GGA)", style = K.body, color = p.text)
-                Text("Needed for VRS and nearest-base networks. Every 10 s.", style = K.small, color = p.dim)
-            }
-            KSwitch(c.sendGga, { receiver.setNtripConfig(c.copy(sendGga = it)) })
-        }
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (off) KButton("Connect", { receiver.startNtrip() }, Modifier.weight(1f), BtnKind.PRIMARY)
-            else KButton("Stop", { receiver.stopNtrip() }, Modifier.weight(1f), BtnKind.DANGER)
-            KButton(if (st.mountsBusy) "Fetching…" else "Sourcetable", { receiver.fetchMounts() }, Modifier.weight(1f), enabled = !st.mountsBusy && c.host.isNotBlank())
-        }
-        st.error?.let { Spacer(Modifier.height(8.dp)); Text(it, style = K.small, color = p.nofix) }
-        if (st.status != NtripStatus.OFF) {
-            Spacer(Modifier.height(12.dp))
-            Row2 {
-                Metric("Received", bytesText(st.bytes), Modifier.weight(1f))
-                Metric("Last data", if (st.lastDataAt == 0L) "–" else "%.0f s".format((now - st.lastDataAt) / 1000.0), Modifier.weight(1f))
-                Metric("Last GGA", if (st.ggaSentAt == 0L) "–" else "%.0f s".format((now - st.ggaSentAt) / 1000.0), Modifier.weight(1f))
-            }
-        }
-        if (st.mounts.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
-            Caps("Mountpoints · ${st.mounts.size}")
-            Spacer(Modifier.height(4.dp))
-            Column(Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState())) {
-                st.mounts.forEach { m ->
-                    Row(
-                        Modifier.fillMaxWidth().clickable { receiver.setNtripConfig(c.copy(mount = m.name)) }
-                            .background(if (m.name == c.mount) p.panelHi else androidx.compose.ui.graphics.Color.Transparent)
-                            .padding(vertical = 7.dp, horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(m.name, style = K.small.copy(fontFamily = K.mono, fontWeight = FontWeight.SemiBold), color = p.text)
-                            Text("${m.format} · ${m.nav} · ${m.identifier}", style = K.label, color = p.faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        if (m.nmea) Tag("GGA", p.dim)
-                    }
-                    Hairline()
-                }
-            }
+            Recording(receiver); Console(receiver); Rates(receiver); DiagPanel(receiver, collapsible = true)
         }
     }
 }

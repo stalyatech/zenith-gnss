@@ -45,7 +45,7 @@ class Screens {
                         0 -> StatusScreen(r, false); 1 -> SkyScreen(r, false); 2 -> QualityScreen(r, false)
                         3 -> ConfigScreen(r, false); 4 -> StreamScreen(r, false)
                         5 -> io.kerteriz.ui.screens.FirmwareSection(r, r.config.value)
-                        else -> io.kerteriz.ui.screens.FlashScreen(r.flasher, io.kerteriz.FlashState(
+                        6 -> io.kerteriz.ui.screens.FlashScreen(r.flasher, io.kerteriz.FlashState(
                             phase = io.kerteriz.FlashPhase.FLASHING, imageName = "UBX_F9_100_HPG151_ZED_F9P.bin",
                             imageInfo = "HPG 1.51 · ZED_F9P · 1013 KiB · MD5 8c1d2b4e…", stage = io.kerteriz.core.fw.FwStage.ERASE_WRITE,
                             message = "Writing", done = 1288, total = 1980,
@@ -53,11 +53,12 @@ class Screens {
                                 "Waiting for the receiver to come back on USB", "Back: /dev/bus/usb/001/007 1546:01A9", "Now running: ROM CORE 1.00 (59842)",
                                 "Reading the flash chip", "Flash 0xEF 0x4016 (SPI_W25): 256 × 4096 bytes", "The ROM NAKed the FIS: going on, as u-blox's tool does", "Writing"),
                         ))
+                        else -> io.kerteriz.ui.screens.RtkScreen(r, false)
                     }
                 }
             }
         }
-        listOf("status", "sky", "quality", "config", "streams", "firmware", "flashing").forEachIndexed { i, n ->
+        listOf("status", "sky", "quality", "config", "streams", "firmware", "flashing", "rtk").forEachIndexed { i, n ->
             which = i
             rule.waitForIdle()
             Thread.sleep(1500)

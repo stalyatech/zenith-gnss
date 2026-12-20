@@ -41,14 +41,29 @@ import io.kerteriz.ui.theme.K
 
 /** Diagnostics panel: live view of the USB and protocol layers, report sharing. */
 @Composable
-fun DiagPanel(receiver: Receiver, modifier: Modifier = Modifier) {
+fun DiagPanel(receiver: Receiver, modifier: Modifier = Modifier, collapsible: Boolean = false) {
     val p = K.p
     val d by receiver.diag.collectAsStateWithLifecycle()
     val link by receiver.link.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val clip = LocalClipboardManager.current
     var showHex by rememberSaveable { mutableStateOf(true) }
+    var open by rememberSaveable { mutableStateOf(!collapsible) }
+    if (!open) {
+        // Folded to one line; only opened when something looks wrong.
+        val bad = d.writeFails > 0 || (d.badFrames > d.packets && d.badFrames > 5)
+        Panel(modifier, title = "USB diagnostics", trailing = {
+            Text("SHOW", style = K.label, color = p.accent, modifier = Modifier.clickable { open = true }.padding(4.dp))
+        }) {
+            Text(
+                "${bytesText(d.readBytes)} in · ${d.packets} packets · ${d.writeFails} write errors",
+                style = K.small.copy(fontFamily = K.mono), color = if (bad) p.nofix else p.dim,
+            )
+        }
+        return
+    }
     Panel(modifier, title = "Diagnostics", trailing = {
+        if (collapsible) Text("HIDE", style = K.label, color = p.accent, modifier = Modifier.clickable { open = false }.padding(4.dp))
         Text("CLEAR", style = K.label, color = p.accent, modifier = Modifier.clickable { receiver.clearDiag() }.padding(4.dp))
     }) {
         Row2 {

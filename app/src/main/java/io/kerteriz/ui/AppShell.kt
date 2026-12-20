@@ -53,7 +53,7 @@ import io.kerteriz.ui.theme.KerterizTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 
-enum class Tab(val label: String) { STATUS("Status"), SKY("Sky"), QUALITY("Quality"), CONFIG("Config"), STREAM("Streams") }
+enum class Tab(val label: String) { STATUS("Status"), SKY("Sky"), QUALITY("Quality"), RTK("RTK"), CONFIG("Config"), STREAM("Streams") }
 
 @Composable
 fun AppShell(
@@ -91,7 +91,7 @@ private fun Connected(receiver: Receiver) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 840.dp
         Column(Modifier.fillMaxSize()) {
-            StatusStrip(receiver)
+            StatusStrip(receiver) { tab = Tab.RTK }
             NoUbxBanner(receiver)
             Row(Modifier.weight(1f)) {
                 if (wide) {
@@ -105,6 +105,7 @@ private fun Connected(receiver: Receiver) {
                         Tab.STATUS -> StatusScreen(receiver, wide)
                         Tab.SKY -> SkyScreen(receiver, wide)
                         Tab.QUALITY -> QualityScreen(receiver, wide)
+                        Tab.RTK -> io.kerteriz.ui.screens.RtkScreen(receiver, wide)
                         Tab.CONFIG -> ConfigScreen(receiver, wide)
                         Tab.STREAM -> StreamScreen(receiver, wide)
                     }
@@ -151,7 +152,7 @@ private fun BottomTabs(tab: Tab, onSelect: (Tab) -> Unit) {
 }
 
 @Composable
-private fun StatusStrip(receiver: Receiver) {
+private fun StatusStrip(receiver: Receiver, onNtrip: () -> Unit) {
     val p = K.p
     val nav by receiver.nav.collectAsStateWithLifecycle()
     val link by receiver.link.collectAsStateWithLifecycle()
@@ -179,7 +180,7 @@ private fun StatusStrip(receiver: Receiver) {
         Spacer(Modifier.weight(1f))
         if (ntrip.status != NtripStatus.OFF) {
             val c = when (ntrip.status) { NtripStatus.STREAMING -> p.fixed; NtripStatus.CONNECTING -> p.float; else -> p.nofix }
-            Tag("NTRIP", c)
+            Tag("NTRIP", c, modifier = Modifier.clickable(onClick = onNtrip))
             Spacer(Modifier.width(6.dp))
         }
         if (rec.active) {

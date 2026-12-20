@@ -68,7 +68,7 @@ fun QualityScreen(receiver: Receiver, wide: Boolean) {
     val nav by receiver.nav.collectAsStateWithLifecycle()
     val scroll = rememberScrollState()
     val left = @Composable { Session(q) { receiver.resetSession() }; Scatter(q); Spread(q) }
-    val right = @Composable { AccSeries(q); Rf(nav.rf); CnoHist(q); Corrections(nav) }
+    val right = @Composable { AccSeries(q); Rf(nav.rf); CnoHist(q) }
     if (wide) {
         Row(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { left() }
@@ -285,7 +285,7 @@ private fun CnoHist(q: SessionQuality) {
 }
 
 @Composable
-private fun Corrections(nav: NavState) {
+internal fun Corrections(nav: NavState) {
     val p = K.p
     if (nav.rtcmIn.isEmpty()) return
     val now = System.currentTimeMillis()
