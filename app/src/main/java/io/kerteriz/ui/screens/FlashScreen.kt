@@ -48,7 +48,7 @@ import io.kerteriz.ui.Panel
 import io.kerteriz.ui.Tag
 import io.kerteriz.ui.theme.K
 
-private fun displayName(ctx: Context, uri: Uri): String =
+internal fun displayName(ctx: Context, uri: Uri): String =
     ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
         if (c.moveToFirst()) c.getString(0) else null
     } ?: uri.lastPathSegment ?: "firmware.bin"

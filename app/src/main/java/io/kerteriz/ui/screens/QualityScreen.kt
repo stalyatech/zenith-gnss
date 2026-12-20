@@ -44,6 +44,7 @@ import io.kerteriz.ui.Hairline
 import io.kerteriz.ui.KButton
 import io.kerteriz.ui.Metric
 import io.kerteriz.ui.Panel
+import io.kerteriz.ui.PairRow
 import io.kerteriz.ui.Row2
 import io.kerteriz.ui.Tag
 import io.kerteriz.ui.theme.K
@@ -70,9 +71,10 @@ fun QualityScreen(receiver: Receiver, wide: Boolean) {
     val left = @Composable { Session(q) { receiver.resetSession() }; Scatter(q); Spread(q) }
     val right = @Composable { AccSeries(q); Rf(nav.rf); CnoHist(q) }
     if (wide) {
-        Row(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { left() }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { right() }
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            PairRow({ Session(q) { receiver.resetSession() } }, { AccSeries(q) })
+            PairRow({ Scatter(q) }, { Rf(nav.rf) })
+            PairRow({ Spread(q) }, { CnoHist(q) })
         }
     } else {
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { left(); right() }

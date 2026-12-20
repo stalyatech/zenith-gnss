@@ -51,6 +51,8 @@ import io.kerteriz.core.ubx.SatInfo
 import io.kerteriz.core.ubx.SigInfo
 import io.kerteriz.ui.Caps
 import io.kerteriz.ui.Panel
+import io.kerteriz.ui.PairRow
+import androidx.compose.foundation.layout.fillMaxHeight
 import io.kerteriz.ui.Sharp
 import io.kerteriz.ui.gnss
 import io.kerteriz.ui.theme.K
@@ -85,11 +87,14 @@ fun SkyScreen(receiver: Receiver, wide: Boolean) {
         }
     }
     if (wide) {
-        Row(Modifier.fillMaxSize().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            plot(Modifier.weight(1f))
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                bars(Modifier); SignalTable(sigs)
-            }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp)) {
+            PairRow({ plot(Modifier) }, {
+                // The signal table stretches so the right column ends level with the sky plot.
+                Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    androidx.compose.runtime.CompositionLocalProvider(io.kerteriz.ui.LocalPanelFill provides false) { bars(Modifier) }
+                    io.kerteriz.ui.Fill(Modifier.weight(1f)) { SignalTable(sigs) }
+                }
+            })
         }
     } else {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

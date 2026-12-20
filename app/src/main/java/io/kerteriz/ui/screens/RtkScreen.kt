@@ -59,9 +59,9 @@ fun RtkScreen(receiver: Receiver, wide: Boolean) {
     val nav by receiver.nav.collectAsStateWithLifecycle()
     val scroll = rememberScrollState()
     if (wide) {
-        Row(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { Solution(nav); Ntrip(receiver) }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { CorrectionsOrHint(nav) }
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            io.kerteriz.ui.PairRow({ Solution(nav) }, { CorrectionsOrHint(nav) })
+            Ntrip(receiver)
         }
     } else {
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

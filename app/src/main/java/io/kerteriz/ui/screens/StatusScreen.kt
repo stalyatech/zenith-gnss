@@ -38,6 +38,7 @@ import io.kerteriz.ui.Caps
 import io.kerteriz.ui.Hairline
 import io.kerteriz.ui.Metric
 import io.kerteriz.ui.Panel
+import io.kerteriz.ui.PairRow
 import io.kerteriz.ui.Row2
 import io.kerteriz.ui.Tag
 import io.kerteriz.ui.acc
@@ -52,9 +53,10 @@ fun StatusScreen(receiver: Receiver, wide: Boolean) {
     val nav by receiver.nav.collectAsStateWithLifecycle()
     val scroll = rememberScrollState()
     if (wide) {
-        Row(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.weight(1.2f), verticalArrangement = Arrangement.spacedBy(12.dp)) { Position(nav); Accuracy(nav); Motion(nav) }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { Card(nav); Base(nav); Device(nav) }
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            PairRow({ Position(nav) }, { Card(nav) })
+            PairRow({ Accuracy(nav) }, { Device(nav) })
+            PairRow({ Motion(nav) }, { Base(nav) })
         }
     } else {
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

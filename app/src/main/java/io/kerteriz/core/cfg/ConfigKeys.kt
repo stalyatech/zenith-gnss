@@ -216,4 +216,14 @@ object ConfigKeys {
     }
 
     fun byName(name: String) = all.firstOrNull { it.name == name }
+
+    private val idsByName: Map<String, Long> by lazy {
+        KeyNames.table.entries.associate { (id, nt) -> nt.first.uppercase() to id } + all.associate { it.name.uppercase() to it.id }
+    }
+
+    /** Key ID for a u-blox key name such as CFG-RATE-MEAS (pyubx2-style CFG_RATE_MEAS works too). */
+    fun idByName(name: String): Long? {
+        val n = name.trim().uppercase()
+        return idsByName[n] ?: idsByName[n.replaceFirst('_', '-').replaceFirst('_', '-')]
+    }
 }

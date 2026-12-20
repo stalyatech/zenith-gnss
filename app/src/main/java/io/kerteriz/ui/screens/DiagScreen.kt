@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,25 +52,28 @@ import kotlinx.coroutines.delay
 fun DiagScreen(receiver: Receiver, wide: Boolean) {
     val d by receiver.diag.collectAsStateWithLifecycle()
     val scroll = rememberScrollState()
-    if (wide) {
-        Row(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { LinkCard(receiver, d); ProtocolCard(receiver, d); ActionsCard(receiver) }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { EventLog(receiver, d); RawBytes(d) }
+    // Cards come in pairs of equal height: counters, then log and raw bytes; the report spans the width.
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (wide) {
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                LinkCard(d, Modifier.weight(1f).fillMaxHeight()); ProtocolCard(receiver, d, Modifier.weight(1f).fillMaxHeight())
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                EventLog(receiver, d, Modifier.weight(1f)); RawBytes(d, Modifier.weight(1f))
+            }
+        } else {
+            LinkCard(d); ProtocolCard(receiver, d); EventLog(receiver, d); RawBytes(d)
         }
-    } else {
-        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LinkCard(receiver, d); ProtocolCard(receiver, d); EventLog(receiver, d); RawBytes(d); ActionsCard(receiver)
-        }
+        ActionsCard(receiver)
     }
 }
 
+private val LOG_H = 420.dp
+
 @Composable
-private fun LinkCard(receiver: Receiver, d: DiagState) {
+private fun LinkCard(d: DiagState, modifier: Modifier = Modifier) {
     val p = K.p
-    val link by receiver.link.collectAsStateWithLifecycle()
-    Panel(title = "USB link") {
-        Text(link.name.ifEmpty { "–" }, style = K.small.copy(fontFamily = K.mono), color = p.text)
-        Spacer(Modifier.height(10.dp))
+    Panel(modifier, title = "USB link") {
         Row2 {
             Metric("Read", bytesText(d.readBytes), Modifier.weight(1f))
             Metric("Read calls", "${d.reads}", Modifier.weight(1f))
@@ -84,13 +89,13 @@ private fun LinkCard(receiver: Receiver, d: DiagState) {
 }
 
 @Composable
-private fun ProtocolCard(receiver: Receiver, d: DiagState) {
+private fun ProtocolCard(receiver: Receiver, d: DiagState, modifier: Modifier = Modifier) {
     val p = K.p
     val nav by receiver.nav.collectAsStateWithLifecycle()
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
     val badShare = if (d.packets + d.badFrames == 0L) 0.0 else d.badFrames * 100.0 / (d.packets + d.badFrames)
-    Panel(title = "Protocol") {
+    Panel(modifier, title = "Protocol") {
         Row2 {
             Metric("Packets", "${d.packets}", Modifier.weight(1f))
             Metric("Bad frames", "${d.badFrames}", Modifier.weight(1f), color = if (badShare > 5) p.nofix else p.text)
@@ -99,13 +104,14 @@ private fun ProtocolCard(receiver: Receiver, d: DiagState) {
         Spacer(Modifier.height(10.dp))
         Row2 {
             Metric("Last NAV-PVT", if (nav.lastPvtAt == 0L) "never" else "%.0f".format(maxOf(0L, now - nav.lastPvtAt) / 1000.0), Modifier.weight(1f), unit = if (nav.lastPvtAt == 0L) "" else "s ago")
-            Metric("Firmware", nav.version?.firmware ?: "–", Modifier.weight(2f))
+            Metric("Firmware", nav.version?.firmware ?: "–", Modifier.weight(1f))
+            Metric("Module", nav.version?.module ?: "–", Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun EventLog(receiver: Receiver, d: DiagState) {
+private fun EventLog(receiver: Receiver, d: DiagState, modifier: Modifier = Modifier) {
     val p = K.p
     var filter by rememberSaveable { mutableStateOf("All") }
     val shown = d.lines.filter { l ->
@@ -115,12 +121,12 @@ private fun EventLog(receiver: Receiver, d: DiagState) {
             else -> true
         }
     }
-    Panel(title = "Event log · ${d.lines.size}", trailing = {
+    Panel(modifier.height(LOG_H), title = "Event log · ${d.lines.size}", trailing = {
         Text("CLEAR", style = K.label, color = p.accent, modifier = Modifier.clickable { receiver.clearDiag() }.padding(4.dp))
     }) {
         Segmented(listOf("All", "Errors", "USB"), filter, { it }, { filter = it })
         Spacer(Modifier.height(8.dp))
-        Box(Modifier.fillMaxWidth().height(360.dp).background(p.bg).padding(8.dp)) {
+        Box(Modifier.fillMaxWidth().weight(1f).background(p.bg).padding(8.dp)) {
             val sc = rememberScrollState()
             LaunchedEffect(shown.size) { sc.scrollTo(sc.maxValue) }
             Column(Modifier.verticalScroll(sc).horizontalScroll(rememberScrollState())) {
@@ -135,10 +141,14 @@ private fun EventLog(receiver: Receiver, d: DiagState) {
 }
 
 @Composable
-private fun RawBytes(d: DiagState) {
+private fun RawBytes(d: DiagState, modifier: Modifier = Modifier) {
     val p = K.p
-    Panel(title = "Last raw bytes received") {
-        Box(Modifier.fillMaxWidth().background(p.bg).padding(8.dp)) {
+    Panel(modifier.height(LOG_H), title = "Last raw bytes received") {
+        Text("${d.hex.count { it == '\n' } * 16} bytes, newest at the bottom", style = K.small, color = p.dim)
+        Spacer(Modifier.height(8.dp))
+        val sc = rememberScrollState()
+        LaunchedEffect(d.hex) { sc.scrollTo(sc.maxValue) }
+        Box(Modifier.fillMaxWidth().weight(1f).background(p.bg).padding(8.dp).verticalScroll(sc)) {
             Text(d.hex.ifEmpty { "– no data –" }, style = K.label.copy(fontFamily = K.mono, letterSpacing = K.small.letterSpacing), color = p.dim)
         }
     }

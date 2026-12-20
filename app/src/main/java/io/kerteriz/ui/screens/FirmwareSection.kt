@@ -78,7 +78,7 @@ fun FirmwareSection(receiver: Receiver, cfg: ConfigState) {
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         note = runCatching {
-            ctx.contentResolver.openOutputStream(uri)!!.use { it.write(backupText(cfg, fw).toByteArray()) }
+            ctx.contentResolver.openOutputStream(uri)!!.use { it.write(io.kerteriz.core.cfg.UcenterFile.exportDump(cfg.values, cfg.layer, nav.version).toByteArray()) }
             "Backup saved: ${cfg.values.size} keys"
         }.getOrElse { "Backup failed: ${it.message}" }
     }
@@ -86,7 +86,7 @@ fun FirmwareSection(receiver: Receiver, cfg: ConfigState) {
         if (uri == null) return@rememberLauncherForActivityResult
         note = runCatching {
             val text = ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) }
-            val values = parseBackup(text)
+            val values = io.kerteriz.core.cfg.UcenterFile.parse(text).values
             receiver.stageAll(values)
             "${values.size} keys loaded. Review them in the change bar and tap Apply."
         }.getOrElse { "Could not read backup: ${it.message}" }
@@ -118,7 +118,7 @@ fun FirmwareSection(receiver: Receiver, cfg: ConfigState) {
         }
 
         Panel(title = "1 · Back up the configuration") {
-            Text("A firmware update can reset settings. Save the current RAM configuration (${cfg.values.size} keys) first; you can load it back after the update.", style = K.small, color = p.dim)
+            Text("A firmware update can reset settings. Save the current configuration (${cfg.values.size} keys) first; you can load it back after the update. The file is in u-center format.", style = K.small, color = p.dim)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 KButton("Save backup", {
@@ -167,24 +167,3 @@ fun FirmwareSection(receiver: Receiver, cfg: ConfigState) {
         }
     }
 }
-
-private fun backupText(cfg: ConfigState, fw: String?): String = buildString {
-    appendLine("# ${Brand.NAME} configuration backup")
-    appendLine("# date: ${SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())}")
-    appendLine("# firmware: ${fw ?: "unknown"} · layer: ${cfg.layer.label} · keys: ${cfg.values.size}")
-    appendLine("# format: key-id  name  raw-value (decimal)")
-    cfg.values.toSortedMap().forEach { (k, v) ->
-        appendLine("0x%08X  %s  %d".format(k, ConfigKeys.describe(k).name, v))
-    }
-}
-
-/** Reads "0xKEY  NAME  VALUE" lines; lines starting with # are comments. */
-fun parseBackup(text: String): Map<Long, Long> = text.lineSequence()
-    .map { it.trim() }
-    .filter { it.isNotEmpty() && !it.startsWith("#") }
-    .mapNotNull { line ->
-        val parts = line.split(Regex("\\s+"))
-        val key = parts.firstOrNull()?.removePrefix("0x")?.removePrefix("0X")?.toLongOrNull(16) ?: return@mapNotNull null
-        val value = parts.lastOrNull()?.let { if (it.startsWith("0x", true)) it.drop(2).toLongOrNull(16) else it.toLongOrNull() } ?: return@mapNotNull null
-        key to value
-    }.toMap()

@@ -65,7 +65,7 @@ import kotlin.math.roundToLong
 
 private enum class Section(val label: String) {
     PROFILES("Profiles"), NAV("Navigation"), SIGNALS("Signals"), MESSAGES("Messages"), PORTS("Ports"),
-    BASE("Base"), EXPLORER("Key explorer"), DEVICE("Device"), FIRMWARE("Firmware"),
+    BASE("Base"), EXPLORER("Key explorer"), DEVICE("Device"), FILES("Files"), FIRMWARE("Firmware"),
 }
 
 @Composable
@@ -85,6 +85,7 @@ fun ConfigScreen(receiver: Receiver, @Suppress("UNUSED_PARAMETER") wide: Boolean
                 Section.BASE -> BaseStation(receiver, cfg)
                 Section.EXPLORER -> Explorer(receiver, cfg)
                 Section.DEVICE -> DevicePanel(receiver, cfg)
+                Section.FILES -> FilesSection(receiver, cfg)
                 Section.FIRMWARE -> FirmwareSection(receiver, cfg)
             }
         }

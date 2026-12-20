@@ -24,6 +24,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +51,24 @@ import io.kerteriz.ui.theme.Palette
 
 val Sharp = RoundedCornerShape(3.dp)
 
+/** When true, the next Panel stretches to the height of its slot (see [PairRow] and [Fill]). */
+val LocalPanelFill = staticCompositionLocalOf { false }
+
+/** A slot whose Panel fills it. */
+@Composable
+fun Fill(modifier: Modifier, content: @Composable () -> Unit) {
+    Box(modifier) { CompositionLocalProvider(LocalPanelFill provides true) { content() } }
+}
+
+/** Two cards side by side with one shared height, so tablet layouts line up row by row. */
+@Composable
+fun PairRow(left: @Composable () -> Unit, right: @Composable () -> Unit, leftWeight: Float = 1f, rightWeight: Float = 1f) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Fill(Modifier.weight(leftWeight).fillMaxHeight(), left)
+        Fill(Modifier.weight(rightWeight).fillMaxHeight(), right)
+    }
+}
+
 @Composable
 fun Panel(
     modifier: Modifier = Modifier,
@@ -56,8 +78,10 @@ fun Panel(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val p = K.p
+    val fill = LocalPanelFill.current
     Column(
         modifier
+            .then(if (fill) Modifier.fillMaxHeight() else Modifier)
             .fillMaxWidth()
             .clip(Sharp)
             .background(p.panel)
@@ -70,7 +94,8 @@ fun Panel(
                 trailing?.invoke(this)
             }
         }
-        content()
+        // Panels nested inside this one keep their own height.
+        CompositionLocalProvider(LocalPanelFill provides false) { content() }
     }
 }
 
