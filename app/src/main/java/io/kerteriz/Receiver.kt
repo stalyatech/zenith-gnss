@@ -490,13 +490,19 @@ class Receiver(private val app: Context) {
                 val all = LinkedHashMap<Long, Long>()
                 var pos = 0
                 var failed = false
+                var emptyLayer = false
                 while (true) {
                     val page = CompletableDeferred<ByteArray>()
                     valgetSink = { page.complete(it) }
                     val ack = sendAwaitAck(CfgCodec.valGet(layer, listOf(CfgCodec.ALL_KEYS), pos), 2000)
                     val payload = withTimeoutOrNull(300) { page.await() }
                     valgetSink = null
-                    if (payload == null) { if (ack != true && pos == 0) failed = true; break }
+                    if (payload == null) {
+                        // BBR and Flash answer VALGET with a NAK when they hold no keys at all: that is an empty layer, not an error.
+                        if (pos == 0 && ack == false && (layer == ReadLayer.BBR || layer == ReadLayer.FLASH)) emptyLayer = true
+                        else if (ack != true && pos == 0) failed = true
+                        break
+                    }
                     val vals = CfgCodec.parseValGet(payload)
                     vals.forEach { (k, v) -> all[k] = v }
                     busy("Reading ${layer.label} layer… ${all.size} keys")
@@ -504,7 +510,10 @@ class Receiver(private val app: Context) {
                     pos += vals.size
                 }
                 diag("Config read (${layer.label}): ${all.size} keys, %.1f s, %d new bad frames".format((System.currentTimeMillis() - t0) / 1000.0, parser.badFrames - bad0))
-                if (failed) result("No response from receiver. Is UBX enabled as a USB input protocol?", false)
+                if (emptyLayer) {
+                    _config.update { it.copy(values = emptyMap(), layer = layer, loadedAt = System.currentTimeMillis()) }
+                    result("${layer.label} holds no saved settings: the receiver uses its defaults for every key", true)
+                } else if (failed) result("No response from receiver. Is UBX enabled as a USB input protocol?", false)
                 else {
                     _config.update { it.copy(values = all, layer = layer, loadedAt = System.currentTimeMillis()) }
                     result("${all.size} keys read (${layer.label})", true)

@@ -53,12 +53,13 @@ class Screens {
                                 "Waiting for the receiver to come back on USB", "Back: /dev/bus/usb/001/007 1546:01A9", "Now running: ROM CORE 1.00 (59842)",
                                 "Reading the flash chip", "Flash 0xEF 0x4016 (SPI_W25): 256 × 4096 bytes", "The ROM NAKed the FIS: going on, as u-blox's tool does", "Writing"),
                         ))
-                        else -> io.kerteriz.ui.screens.RtkScreen(r, false)
+                        7 -> io.kerteriz.ui.screens.RtkScreen(r, false)
+                        else -> io.kerteriz.ui.screens.DiagScreen(r, false)
                     }
                 }
             }
         }
-        listOf("status", "sky", "quality", "config", "streams", "firmware", "flashing", "rtk").forEachIndexed { i, n ->
+        listOf("status", "sky", "quality", "config", "streams", "firmware", "flashing", "rtk", "diag").forEachIndexed { i, n ->
             which = i
             rule.waitForIdle()
             Thread.sleep(1500)

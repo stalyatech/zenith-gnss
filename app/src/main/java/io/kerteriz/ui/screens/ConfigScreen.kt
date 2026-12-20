@@ -490,7 +490,7 @@ private fun Explorer(receiver: Receiver, cfg: ConfigState) {
         }
     }
     edit?.let { k ->
-        var text by remember(k.id) { mutableStateOf(cfg.shown(k.id)?.toString() ?: "") }
+        var text by remember(k.id) { mutableStateOf(cfg.shown(k.id)?.let { if (k.type == io.kerteriz.core.cfg.VType.R4 || k.type == io.kerteriz.core.cfg.VType.R8) k.format(it) else it.toString() } ?: "") }
         AlertDialog(
             onDismissRequest = { edit = null }, containerColor = p.panel, shape = Sharp,
             title = { Text(k.name, style = K.small.copy(fontFamily = K.mono, fontWeight = FontWeight.SemiBold), color = p.text) },
@@ -511,7 +511,13 @@ private fun Explorer(receiver: Receiver, cfg: ConfigState) {
             confirmButton = {
                 KButton("Add to changes", {
                     val t = text.trim()
-                    val v = if (t.startsWith("0x", true)) t.drop(2).toLongOrNull(16) else t.toLongOrNull()
+                    val v = when {
+                        t.startsWith("0x", true) -> t.drop(2).toLongOrNull(16)
+                        // Floating-point keys are entered as numbers and sent as IEEE-754 bits.
+                        k.type == io.kerteriz.core.cfg.VType.R4 -> t.toFloatOrNull()?.let { java.lang.Float.floatToIntBits(it).toLong() and 0xFFFFFFFFL }
+                        k.type == io.kerteriz.core.cfg.VType.R8 -> t.toDoubleOrNull()?.let { java.lang.Double.doubleToLongBits(it) }
+                        else -> t.toLongOrNull()
+                    }
                     if (v != null) receiver.stage(k.id, v)
                     edit = null
                 }, kind = BtnKind.PRIMARY)

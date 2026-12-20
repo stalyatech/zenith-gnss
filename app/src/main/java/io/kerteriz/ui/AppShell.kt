@@ -53,7 +53,7 @@ import io.kerteriz.ui.theme.KerterizTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 
-enum class Tab(val label: String) { STATUS("Status"), SKY("Sky"), QUALITY("Quality"), RTK("RTK"), CONFIG("Config"), STREAM("Streams") }
+enum class Tab(val label: String) { STATUS("Status"), SKY("Sky"), QUALITY("Quality"), RTK("RTK"), CONFIG("Config"), STREAM("Streams"), DIAG("Diag") }
 
 @Composable
 fun AppShell(
@@ -108,6 +108,7 @@ private fun Connected(receiver: Receiver) {
                         Tab.RTK -> io.kerteriz.ui.screens.RtkScreen(receiver, wide)
                         Tab.CONFIG -> ConfigScreen(receiver, wide)
                         Tab.STREAM -> StreamScreen(receiver, wide)
+                        Tab.DIAG -> io.kerteriz.ui.screens.DiagScreen(receiver, wide)
                     }
                 }
             }
@@ -227,7 +228,7 @@ private fun NoUbxBanner(receiver: Receiver) {
         Column(Modifier.weight(1f)) {
             Text(if (never) "No NAV-PVT" else "NAV-PVT stopped %.0f s ago".format((now - nav.lastPvtAt) / 1000.0), style = K.small.copy(fontWeight = FontWeight.SemiBold), color = p.float)
             if (never) Text("The receiver may not be sending UBX. The Monitor profile enables the required messages in RAM only; your saved settings stay unchanged.", style = K.small, color = p.dim)
-            else Text("Output from the receiver has paused. Check the cable; the gap is logged in Streams › USB diagnostics.", style = K.small, color = p.dim)
+            else Text("Output from the receiver has paused. Check the cable; the gap is logged in the Diag tab.", style = K.small, color = p.dim)
         }
         Spacer(Modifier.width(10.dp))
         if (never) KButton("Enable", { receiver.applyPreset(Presets.all.first(), WriteLayers.RAM) }, kind = BtnKind.PRIMARY)

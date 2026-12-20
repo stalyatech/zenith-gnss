@@ -2,7 +2,7 @@ package io.kerteriz.core.cfg
 
 /** Configuration key value types (u-blox F9 interface description). */
 enum class VType(val bytes: Int, val signed: Boolean = false) {
-    L(1), U1(1), I1(1, true), E1(1), X1(1), U2(2), I2(2, true), X2(2), U4(4), I4(4, true), X4(4), U8(8), X8(8);
+    L(1), U1(1), I1(1, true), E1(1), X1(1), U2(2), I2(2, true), E2(2), X2(2), U4(4), I4(4, true), E4(4), X4(4), R4(4), U8(8), I8(8, true), X8(8), R8(8);
 }
 
 /** The key ID's top bits carry the value size: 1=bit, 2=1B, 3=2B, 4=4B, 5=8B. */
@@ -32,6 +32,8 @@ data class CfgKey(
         return when (type) {
             VType.L -> if (v != 0L) "on" else "off"
             VType.X1, VType.X2, VType.X4, VType.X8 -> "0x" + java.lang.Long.toHexString(v).uppercase()
+            VType.R4 -> trimNum(java.lang.Float.intBitsToFloat(v.toInt()).toDouble())
+            VType.R8 -> trimNum(java.lang.Double.longBitsToDouble(v))
             else -> if (scale == 1.0) "$v${if (unit.isNotEmpty()) " $unit" else ""}"
             else "${trimNum(v * scale)}${if (unit.isNotEmpty()) " $unit" else ""}"
         }
@@ -204,7 +206,11 @@ object ConfigKeys {
 
     fun find(id: Long): CfgKey? = byId[id]
 
-    fun describe(id: Long): CfgKey = byId[id] ?: run {
+    fun describe(id: Long): CfgKey = byId[id] ?: KeyNames.table[id]?.let { (name, type) ->
+        val t = when (type) { "L1" -> VType.L; "E1" -> VType.E1; "E2" -> VType.E2; else -> runCatching { VType.valueOf(type) }.getOrNull() }
+            ?.takeIf { it.bytes == keySize(id) } ?: VType.X8.takeIf { keySize(id) == 8 } ?: VType.U1
+        CfgKey(id, name, t, G_OTHER, name.removePrefix("CFG-").substringBefore('-') + " group")
+    } ?: run {
         val t = when (keySize(id)) { 2 -> VType.X2; 4 -> VType.X4; 8 -> VType.X8; else -> if ((id shr 28) and 7 == 1L) VType.L else VType.X1 }
         CfgKey(id, "0x%08X".format(id), t, G_OTHER, "Not in catalog")
     }

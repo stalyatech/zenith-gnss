@@ -80,4 +80,12 @@ class CoreTest {
         val snap = s.snapshot()!!
         assertTrue(snap.cep50 in 0.0085..0.0115)
     }
+
+    @Test fun fullKeyCatalogNamesUnknownKeys() {
+        val k = io.kerteriz.core.cfg.ConfigKeys.describe(0x40240021L)
+        org.junit.Assert.assertEquals("CFG-GEOFENCE-FENCE1_LAT", k.name)
+        val dyn = io.kerteriz.core.cfg.ConfigKeys.describe(0x20110021L)
+        org.junit.Assert.assertEquals("CFG-NAVSPG-DYNMODEL", dyn.name)
+        org.junit.Assert.assertTrue(io.kerteriz.core.cfg.KeyNames.table.size > 1300)
+    }
 }

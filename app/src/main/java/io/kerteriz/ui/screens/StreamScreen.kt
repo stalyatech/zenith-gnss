@@ -48,17 +48,22 @@ import io.kerteriz.ui.bytesText
 import io.kerteriz.ui.theme.K
 import kotlinx.coroutines.delay
 
+/** Console and message traffic share one height so they line up side by side and when stacked. */
+private val CARD_H = 560.dp
+
 @Composable
 fun StreamScreen(receiver: Receiver, wide: Boolean) {
     val scroll = rememberScrollState()
     if (wide) {
-        Row(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { Console(receiver); Recording(receiver) }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { Rates(receiver); DiagPanel(receiver, collapsible = true) }
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Console(receiver, Modifier.weight(1f)); Rates(receiver, Modifier.weight(1f))
+            }
+            Recording(receiver)
         }
     } else {
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Console(receiver); Recording(receiver); Rates(receiver); DiagPanel(receiver, collapsible = true)
+            Console(receiver); Recording(receiver); Rates(receiver)
         }
     }
 }
@@ -83,11 +88,11 @@ private fun Recording(receiver: Receiver) {
 }
 
 @Composable
-private fun Rates(receiver: Receiver) {
+private fun Rates(receiver: Receiver, modifier: Modifier = Modifier) {
     val p = K.p
     val msgs by receiver.msgs.collectAsStateWithLifecycle()
     val link by receiver.link.collectAsStateWithLifecycle()
-    Panel(title = "Message traffic") {
+    Panel(modifier.height(CARD_H), title = "Message traffic") {
         Row2 {
             Metric("In", bytesText(link.bytesIn), Modifier.weight(1f))
             Metric("Out", bytesText(link.bytesOut), Modifier.weight(1f))
@@ -95,7 +100,7 @@ private fun Rates(receiver: Receiver) {
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.padding(bottom = 4.dp)) { Caps("Message", Modifier.weight(1.6f)); Caps("Hz", Modifier.weight(0.7f)); Caps("Count", Modifier.weight(1f)); Caps("Size", Modifier.weight(0.8f)) }
-        msgs.forEach { m ->
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { msgs.forEach { m ->
             Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1.6f), verticalAlignment = Alignment.CenterVertically) {
                     Text(m.kind.take(1), style = K.label.copy(fontFamily = K.mono), color = when (m.kind) { "UBX" -> p.accent; "NMEA" -> p.dgnss; else -> p.float })
@@ -106,12 +111,12 @@ private fun Rates(receiver: Receiver) {
                 Text("${m.count}", style = K.small.copy(fontFamily = K.mono), color = p.dim, modifier = Modifier.weight(1f))
                 Text("${m.lastLen}", style = K.small.copy(fontFamily = K.mono), color = p.dim, modifier = Modifier.weight(0.8f))
             }
-        }
+        } }
     }
 }
 
 @Composable
-private fun Console(receiver: Receiver) {
+private fun Console(receiver: Receiver, modifier: Modifier = Modifier) {
     val p = K.p
     val lines by receiver.console.collectAsStateWithLifecycle()
     val paused by receiver.consolePaused.collectAsStateWithLifecycle()
@@ -121,14 +126,14 @@ private fun Console(receiver: Receiver) {
     val shown = lines.filter {
         when (filter) { "UBX" -> it.kind == 'U'; "NMEA" -> it.kind == 'N'; "Commands" -> it.kind in ">AXI"; else -> true }
     }.takeLast(150)
-    Panel(title = "Console", trailing = {
+    Panel(modifier.height(CARD_H), title = "Console", trailing = {
         Text(if (paused) "RESUME" else "PAUSE", style = K.label, color = p.accent, modifier = Modifier.clickable { receiver.consolePaused.value = !paused }.padding(4.dp))
         Spacer(Modifier.width(8.dp))
         Text("CLEAR", style = K.label, color = p.accent, modifier = Modifier.clickable { receiver.clearConsole() }.padding(4.dp))
     }) {
         Segmented(listOf("All", "UBX", "NMEA", "Commands"), filter, { it }, { filter = it })
         Spacer(Modifier.height(8.dp))
-        Box(Modifier.fillMaxWidth().height(320.dp).background(p.bg).padding(8.dp)) {
+        Box(Modifier.fillMaxWidth().weight(1f).background(p.bg).padding(8.dp)) {
             val sc = rememberScrollState()
             LaunchedEffect(shown.size, shown.lastOrNull()) { sc.scrollTo(sc.maxValue) }
             Column(Modifier.verticalScroll(sc)) {
