@@ -24,7 +24,7 @@ Requires JDK 17+ and the Android SDK (platform 35).
 - `Receiver.kt` link handling, command/ACK matching, session state. `Flasher.kt` runs the firmware update on the device.
 - `ui/` Jetpack Compose screens.
 
-The release APK is signed with the local debug key; configure your own signing for distribution.
+Signed APKs are in [releases/](releases/). To sign your own build, point `ZENITH_KEYSTORE_PROPS` at a properties file with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`; without it, release builds use the debug key.
 
 ## License
 MIT, see [LICENSE](LICENSE). Third-party notices in [NOTICE.md](NOTICE.md).
