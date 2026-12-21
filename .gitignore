@@ -6,3 +6,6 @@ local.properties
 .idea/
 .kotlin/
 app/src/test/resources/flash_sample.xml
+keystore.properties
+*.jks
+*.keystore

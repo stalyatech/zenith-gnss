@@ -19,6 +19,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import kotlin.math.sin
+import kotlin.math.cos
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -121,18 +124,23 @@ private fun vendorName(v: Int) = when (v) {
 
 @Composable
 fun Mark(sizeDp: Int) {
-    val p = K.p
+    // Same radar halftone as the launcher icon (tools/gen_icon.py): dots on rings, growing along a sweep.
     Canvas(Modifier.size(sizeDp.dp)) {
         val s = size.minDimension
+        val u = s / 108f
+        drawRoundRect(Color(0xFF0B1E33), cornerRadius = androidx.compose.ui.geometry.CornerRadius(22 * u))
         val c = Offset(s / 2, s / 2)
-        val w = s * .05f
-        drawCircle(p.text, s * .34f, c, style = Stroke(w))
-        drawCircle(p.text.copy(alpha = .55f), s * .17f, c, style = Stroke(w * .7f))
-        val a = s * .34f; val t = s * .46f
-        drawLine(p.text, Offset(c.x, c.y - t), Offset(c.x, c.y - a), w)
-        drawLine(p.text, Offset(c.x, c.y + a), Offset(c.x, c.y + t), w)
-        drawLine(p.text, Offset(c.x - t, c.y), Offset(c.x - a, c.y), w)
-        drawLine(p.text, Offset(c.x + a, c.y), Offset(c.x + t, c.y), w)
-        drawCircle(p.accent, s * .07f, c)
+        var r = 4
+        while (r < 54) {
+            val n = maxOf(6, (2 * Math.PI * r / 5).toInt())
+            for (k in 0 until n) {
+                val a = 2 * Math.PI * k / n
+                val d = ((a - Math.toRadians(300.0)) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI)
+                val dot = 0.6 + 2.2 * maxOf(0.0, 1 - d / 2.4)
+                drawCircle(Color(0xFFC8F55A), (dot * u).toFloat(), Offset(c.x + (r * cos(a)).toFloat() * u, c.y + (r * sin(a)).toFloat() * u))
+            }
+            r += 6
+        }
+        drawCircle(Color(0xFFFF4D8D), 4 * u, c)
     }
 }
