@@ -87,11 +87,13 @@ fun AppShell(
 private fun Connected(receiver: Receiver) {
     val p = K.p
     var tab by rememberSaveable { mutableStateOf(Tab.STATUS) }
+    var help by rememberSaveable { mutableStateOf(false) }
+    if (help) { io.zenithgnss.ui.screens.HelpScreen(receiver) { help = false }; return }
     BackHandler(tab != Tab.STATUS) { tab = Tab.STATUS }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 840.dp
         Column(Modifier.fillMaxSize()) {
-            StatusStrip(receiver) { tab = Tab.RTK }
+            StatusStrip(receiver, onNtrip = { tab = Tab.RTK }, onHelp = { help = true })
             NoUbxBanner(receiver)
             Row(Modifier.weight(1f)) {
                 if (wide) {
@@ -153,7 +155,7 @@ private fun BottomTabs(tab: Tab, onSelect: (Tab) -> Unit) {
 }
 
 @Composable
-private fun StatusStrip(receiver: Receiver, onNtrip: () -> Unit) {
+private fun StatusStrip(receiver: Receiver, onNtrip: () -> Unit, onHelp: () -> Unit) {
     val p = K.p
     val nav by receiver.nav.collectAsStateWithLifecycle()
     val link by receiver.link.collectAsStateWithLifecycle()
@@ -200,6 +202,7 @@ private fun StatusStrip(receiver: Receiver, onNtrip: () -> Unit) {
                 DropdownMenuItem(text = { Text(link.name, style = K.small, color = p.dim) }, onClick = {}, enabled = false)
                 DropdownMenuItem(text = { Text(if (dark) "Day mode (sunlight)" else "Night mode", color = p.text) }, onClick = { receiver.setDark(!dark); menu = false })
                 DropdownMenuItem(text = { Text("Reset session", color = p.text) }, onClick = { receiver.resetSession(); menu = false })
+                DropdownMenuItem(text = { Text("Help", color = p.text) }, onClick = { onHelp(); menu = false })
                 DropdownMenuItem(text = { Text("Disconnect", color = p.nofix) }, onClick = { receiver.disconnect(); menu = false })
             }
         }

@@ -12,3 +12,4 @@ so uninstall the old app once before installing 0.6.0 or later.
 |---|---|
 | 0.6.0 | [Zenith-0.6.0.apk](Zenith-0.6.0.apk) |
 | 0.6.1 | [Zenith-0.6.1.apk](Zenith-0.6.1.apk) |
+| 0.7.0 | [Zenith-0.7.0.apk](Zenith-0.7.0.apk) |

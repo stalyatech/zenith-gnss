@@ -56,12 +56,13 @@ class Screens {
                         ))
                         7 -> io.zenithgnss.ui.screens.RtkScreen(r, false)
                         8 -> io.zenithgnss.ui.screens.NavigationKeys(r)
+                        9 -> io.zenithgnss.ui.screens.HelpScreen(r) {}
                         else -> io.zenithgnss.ui.screens.DiagScreen(r, false)
                     }
                 }
             }
         }
-        listOf("status", "sky", "quality", "config", "streams", "firmware", "flashing", "rtk", "config_nav", "diag").forEachIndexed { i, n ->
+        listOf("status", "sky", "quality", "config", "streams", "firmware", "flashing", "rtk", "config_nav", "help", "diag").forEachIndexed { i, n ->
             which = i
             rule.waitForIdle()
             Thread.sleep(1500)

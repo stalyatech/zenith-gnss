@@ -15,8 +15,8 @@ android {
         applicationId = "io.zenithgnss"
         minSdk = 24
         targetSdk = 35
-        versionCode = 11
-        versionName = "0.6.1"
+        versionCode = 12
+        versionName = "0.7.0"
     }
 
     // Release key: path and passwords come from a keystore.properties file kept out of git
