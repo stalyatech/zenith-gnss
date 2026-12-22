@@ -8,15 +8,15 @@ plugins {
 }
 
 android {
-    namespace = "io.kerteriz"
+    namespace = "io.zenithgnss"
     compileSdk = 35
 
     defaultConfig {
         applicationId = "io.zenithgnss"
         minSdk = 24
         targetSdk = 35
-        versionCode = 10
-        versionName = "0.6.0"
+        versionCode = 11
+        versionName = "0.6.1"
     }
 
     // Release key: path and passwords come from a keystore.properties file kept out of git

@@ -26,7 +26,8 @@ def dots(scale=1.0, cx=54, cy=54):
 
 
 def path(ds):
-    return "".join(f"M{x-r:.2f},{y:.2f}a{r:.2f},{r:.2f} 0 1,0 {2*r:.2f},0a{r:.2f},{r:.2f} 0 1,0 {-2*r:.2f},0" for x, y, r in ds)
+    # One decimal keeps the vector path short enough for fast drawing.
+    return "".join(f"M{x-r:.1f},{y:.1f}a{r:.1f},{r:.1f} 0 1,0 {2*r:.1f},0a{r:.1f},{r:.1f} 0 1,0 {-2*r:.1f},0" for x, y, r in ds)
 
 
 def vector(fill_dots, fill_center):
@@ -43,10 +44,10 @@ def vector(fill_dots, fill_center):
 '''
 
 
-def legacy_svg(size):
+def legacy_svg(size, round_=False):
     body = "".join(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{LIME}"/>' for x, y, r in dots())
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 108 108">'
-            f'<clipPath id="m"><rect width="108" height="108" rx="22"/></clipPath><g clip-path="url(#m)">'
+            f'<clipPath id="m">{'<circle cx="54" cy="54" r="54"/>' if round_ else '<rect width="108" height="108" rx="22"/>'}</clipPath><g clip-path="url(#m)">'
             f'<rect width="108" height="108" fill="{NAVY}"/>{body}<circle cx="54" cy="54" r="4" fill="{PINK}"/></g></svg>')
 
 
@@ -55,3 +56,4 @@ open(f"{RES}/drawable/ic_mark_mono.xml", "w").write(vector("#FFFFFF", "#FFFFFF")
 for name, px in [("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)]:
     os.makedirs(f"{RES}/mipmap-{name}", exist_ok=True)
     cairosvg.svg2png(bytestring=legacy_svg(px).encode(), write_to=f"{RES}/mipmap-{name}/ic_launcher.png")
+    cairosvg.svg2png(bytestring=legacy_svg(px, True).encode(), write_to=f"{RES}/mipmap-{name}/ic_launcher_round.png")

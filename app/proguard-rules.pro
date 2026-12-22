@@ -1,1 +1,1 @@
-# Kerteriz: yansıma kullanılmıyor; varsayılan kurallar yeterli.
+# Zenith uses no reflection; the default rules are enough.

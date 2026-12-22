@@ -1,6 +1,6 @@
 # Third-party notices
 
-The firmware update sequence in `app/src/main/java/io/kerteriz/core/fw/` (FwUpdater.kt, FlashDb.kt, FwImage.kt) is ported from ubx-fwupdate, https://github.com/stevenlovegrove/ubx-fwupdate, under the following license:
+The firmware update sequence in `app/src/main/java/io/zenithgnss/core/fw/` (FwUpdater.kt, FlashDb.kt, FwImage.kt) is ported from ubx-fwupdate, https://github.com/stevenlovegrove/ubx-fwupdate, under the following license:
 
 ```
 MIT License
@@ -28,7 +28,7 @@ SOFTWARE.
 
 u-blox, u-center and ZED-F9P are trademarks of u-blox AG. This project is not affiliated with or endorsed by u-blox. No u-blox firmware or flash.xml is redistributed here.
 
-The configuration key names and types in `app/src/main/java/io/kerteriz/core/cfg/KeyNames.kt` are generated from pyubx2, https://github.com/semuconsulting/pyubx2, under the following license:
+The configuration key names and types in `app/src/main/java/io/zenithgnss/core/cfg/KeyNames.kt` are generated from pyubx2, https://github.com/semuconsulting/pyubx2, under the following license:
 
 ```
 BSD 3-Clause License ("BSD License 2.0", "Revised BSD License", "New BSD License", or "Modified BSD License")

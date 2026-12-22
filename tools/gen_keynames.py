@@ -1,4 +1,4 @@
-"""Regenerates app/src/main/java/io/kerteriz/core/cfg/KeyNames.kt from pyubx2's key database.
+"""Regenerates app/src/main/java/io/zenithgnss/core/cfg/KeyNames.kt from pyubx2's key database.
 
     pip download --no-deps pyubx2 -d /tmp/p && unzip -o /tmp/p/pyubx2-*.whl -d /tmp/p/x
     python3 tools/gen_keynames.py /tmp/p/x/pyubx2/ubxtypes_configdb.py
@@ -13,7 +13,7 @@ for n, i, t in rows:
     seen.setdefault(int(i, 16), (n, t))
 lines = [f"{i:08X} {t} {n.replace('_', '-', 2)}" for i, (n, t) in sorted(seen.items())]
 half = len(lines) // 2
-out = '''package io.kerteriz.core.cfg
+out = '''package io.zenithgnss.core.cfg
 
 /**
  * Names and types of every CFG key known to u-blox interface descriptions (all generations, all products),
@@ -33,5 +33,5 @@ out += '''    /** id -> (name, type code) */
     }
 }
 '''
-open("app/src/main/java/io/kerteriz/core/cfg/KeyNames.kt", "w").write(out)
+open("app/src/main/java/io/zenithgnss/core/cfg/KeyNames.kt", "w").write(out)
 print(len(lines), "keys")
